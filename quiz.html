@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Theories Quiz</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .quiz-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+            margin: 0 auto;
+        }
+
+        .quiz-title {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .hide {
+            display: none;
+        }
+
+        .show {
+            display: block;
+        }
+
+        .question-box {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .option-btn {
+            background: white;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 12px;
+            display: block;
+            width: 100%;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option-selected {
+            border-color: #667eea;
+            background: #e8edff;
+        }
+
+        .option-correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .option-incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .next-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background 0.3s;
+            margin-top: 20px;
+        }
+
+        .next-btn:hover:not(:disabled) {
+            background: #5568d3;
+        }
+
+        .next-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .progress-bar-container {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.3s;
+            width: 10%;
+        }
+
+        .explanation-box {
+            margin-top: 15px;
+            padding: 15px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 4px;
+        }
+
+        .result-container {
+            text-align: center;
+        }
+
+        .result-title {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .score-display {
+            font-size: 3em;
+            color: #764ba2;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .score-message {
+            font-size: 1.2em;
+            margin: 20px 0;
+        }
+
+        .feedback-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .feedback-title {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .feedback-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .feedback-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1 class="quiz-title">🎓 Learning Theories Quiz</h1>
+        
+        <div id="quizView" class="show">
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+            
+            <div id="questionArea"></div>
+            
+            <button class="next-btn" id="nextButton" onclick="nextQuestion()" disabled>Next Question</button>
+        </div>
+
+        <div id="resultView" class="hide">
+            <div class="result-container">
+                <h2 class="result-title">Quiz Complete!</h2>
+                <div class="score-display" id="finalScore"></div>
+                <p class="score-message" id="resultMessage"></p>
+                <button class="next-btn" onclick="restartQuiz()">Restart Quiz</button>
+                
+                <div class="feedback-box" id="feedbackArea"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var quizData = [
+            {
+                q: "1. Which learning theory emphasizes observable behaviors and the role of reinforcement?",
+                opts: ["Behaviorism", "Cognitivism", "Constructivism", "Connectivism"],
+                ans: 0,
+                exp: "Behaviorism focuses on observable behaviors and how they are shaped through reinforcement and punishment. Key figures include Pavlov, Skinner, and Watson."
+            },
+            {
+                q: "2. Who is considered the father of classical conditioning?",
+                opts: ["B.F. Skinner", "Ivan Pavlov", "Jean Piaget", "Lev Vygotsky"],
+                ans: 1,
+                exp: "Ivan Pavlov discovered classical conditioning through his famous experiments with dogs, demonstrating how neutral stimuli can become associated with natural responses."
+            },
+            {
+                q: "3. Which theory views learning as an active process where learners construct their own understanding?",
+                opts: ["Behaviorism", "Cognitivism", "Constructivism", "Connectivism"],
+                ans: 2,
+                exp: "Constructivism, developed by theorists like Piaget and Vygotsky, emphasizes that learners actively build their own knowledge based on experiences and interactions."
+            },
+            {
+                q: "4. In cognitivism, learning is compared to which process?",
+                opts: ["Physical conditioning", "Social interaction", "Information processing (like a computer)", "Trial and error"],
+                ans: 2,
+                exp: "Cognitivism uses the metaphor of the mind as an information processor, focusing on mental processes like memory, attention, and problem-solving."
+            },
+            {
+                q: "5. What is the Zone of Proximal Development associated with?",
+                opts: ["Skinner's operant conditioning", "Vygotsky's social constructivism", "Pavlov's classical conditioning", "Siemens' connectivism"],
+                ans: 1,
+                exp: "The Zone of Proximal Development (ZPD) is Vygotsky's concept describing the difference between what a learner can do independently and what they can achieve with guidance."
+            },
+            {
+                q: "6. Which is the newest of the four major learning theories?",
+                opts: ["Behaviorism", "Cognitivism", "Constructivism", "Connectivism"],
+                ans: 3,
+                exp: "Connectivism, proposed by George Siemens in 2005, is the newest theory. It addresses learning in the digital age, emphasizing networks and technology."
+            },
+            {
+                q: "7. Which theory emphasizes the importance of schemas and mental models?",
+                opts: ["Behaviorism", "Cognitivism", "Constructivism", "Connectivism"],
+                ans: 1,
+                exp: "Cognitivism focuses on how information is organized in the mind through schemas (mental frameworks) and how these structures affect learning and memory."
+            },
+            {
+                q: "8. 'Learning occurs through networks and connections' is a key principle of which theory?",
+                opts: ["Behaviorism", "Cognitivism", "Constructivism", "Connectivism"],
+                ans: 3,
+                exp: "Connectivism emphasizes that learning is distributed across networks of people, information, and technology, not just contained within individual minds."
+            },
+            {
+                q: "9. Which theorist developed the concept of 'scaffolding' in learning?",
+                opts: ["B.F. Skinner", "Jerome Bruner", "George Siemens", "John Watson"],
+                ans: 1,
+                exp: "Jerome Bruner developed the concept of scaffolding, which involves providing temporary support structures to help learners achieve tasks beyond their current ability."
+            },
+            {
+                q: "10. Which theory would most likely use rewards and punishments as teaching strategies?",
+                opts: ["Behaviorism", "Cognitivism", "Constructivism", "Connectivism"],
+                ans: 0,
+                exp: "Behaviorism relies heavily on reinforcement (rewards) and punishment to shape behavior, as demonstrated in operant conditioning by B.F. Skinner."
+            }
+        ];
+
+        var currentQ = 0;
+        var totalScore = 0;
+        var userChoices = [];
+        var answered = false;
+
+        function showQuestion() {
+            answered = false;
+            var question = quizData[currentQ];
+            var html = '<div class="question-box">';
+            html += '<div class="question-text">' + question.q + '</div>';
+            
+            for (var i = 0; i < question.opts.length; i++) {
+                html += '<button class="option-btn" onclick="pickOption(' + i + ')">' + question.opts[i] + '</button>';
+            }
+            
+            html += '<div id="explanationBox" class="explanation-box hide">' + question.exp + '</div>';
+            html += '</div>';
+            
+            document.getElementById('questionArea').innerHTML = html;
+            updateProgressBar();
+        }
+
+        function pickOption(idx) {
+            if (answered) return;
+            
+            answered = true;
+            var question = quizData[currentQ];
+            var buttons = document.querySelectorAll('.option-btn');
+            
+            userChoices[currentQ] = idx;
+            
+            for (var i = 0; i < buttons.length; i++) {
+                buttons[i].disabled = true;
+                buttons[i].style.cursor = 'default';
+                
+                if (i === question.ans) {
+                    buttons[i].classList.add('option-correct');
+                } else if (i === idx) {
+                    buttons[i].classList.add('option-incorrect');
+                }
+            }
+            
+            document.getElementById('explanationBox').classList.remove('hide');
+            document.getElementById('explanationBox').classList.add('show');
+            
+            if (idx === question.ans) {
+                totalScore++;
+            }
+            
+            document.getElementById('nextButton').disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            
+            if (currentQ < quizData.length) {
+                showQuestion();
+                document.getElementById('nextButton').disabled = true;
+            } else {
+                displayResults();
+            }
+        }
+
+        function updateProgressBar() {
+            var percent = ((currentQ + 1) / quizData.length) * 100;
+            document.getElementById('progressBar').style.width = percent + '%';
+        }
+
+        function displayResults() {
+            document.getElementById('quizView').classList.remove('show');
+            document.getElementById('quizView').classList.add('hide');
+            document.getElementById('resultView').classList.remove('hide');
+            document.getElementById('resultView').classList.add('show');
+            
+            var percent = (totalScore / quizData.length) * 100;
+            document.getElementById('finalScore').textContent = totalScore + '/' + quizData.length;
+            
+            var msg = '';
+            if (percent >= 90) {
+                msg = '🌟 Outstanding! You have excellent knowledge of learning theories!';
+            } else if (percent >= 70) {
+                msg = '👍 Great job! You have a solid understanding of learning theories.';
+            } else if (percent >= 50) {
+                msg = '📚 Good effort! Review the concepts to strengthen your understanding.';
+            } else {
+                msg = '💪 Keep learning! Review the material and try again.';
+            }
+            
+            document.getElementById('resultMessage').textContent = msg;
+            
+            var feedbackHTML = '<h3 class="feedback-title">Review Your Answers:</h3>';
+            for (var i = 0; i < quizData.length; i++) {
+                var question = quizData[i];
+                var correct = userChoices[i] === question.ans;
+                
+                feedbackHTML += '<div class="feedback-item">';
+                feedbackHTML += '<strong>Question ' + (i + 1) + ':</strong> ';
+                feedbackHTML += correct ? '✅ Correct' : '❌ Incorrect';
+                feedbackHTML += '<br>';
+                
+                if (!correct) {
+                    feedbackHTML += 'You answered: ' + question.opts[userChoices[i]] + '<br>';
+                }
+                
+                feedbackHTML += '<small>' + question.exp + '</small>';
+                feedbackHTML += '</div>';
+            }
+            
+            document.getElementById('feedbackArea').innerHTML = feedbackHTML;
+        }
+
+        function restartQuiz() {
+            currentQ = 0;
+            totalScore = 0;
+            userChoices = [];
+            answered = false;
+            
+            document.getElementById('resultView').classList.remove('show');
+            document.getElementById('resultView').classList.add('hide');
+            document.getElementById('quizView').classList.remove('hide');
+            document.getElementById('quizView').classList.add('show');
+            
+            showQuestion();
+            document.getElementById('nextButton').disabled = true;
+        }
+
+        window.onload = function() {
+            showQuestion();
+        };
+    </script>
+</body>
+</html>
